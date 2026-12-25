@@ -1,10 +1,11 @@
 #title{font-weight:800}
 #stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;padding:10px;overflow:auto}
-#cv,body.focus-mode canvas#cv,body:not(.focus-mode) canvas#cv{width:auto!important;height:auto!important;max-width:100%;max-height:calc(100% - 30px);min-height:240px;aspect-ratio:412/480;flex:0 1 460px;touch-action:none;cursor:pointer}
-body.focus-mode #cv{flex-basis:100%!important;max-height:100%!important}
 #gList{flex:1;min-height:80px;overflow:auto;list-style:none;margin:0;padding:0}
 #gList li{padding:9px 12px;border-radius:8px;cursor:pointer;font-weight:600}
 #gList li.sel{background:var(--ac);color:var(--acf)}
 #fret{width:64px}
 .pick{display:flex;flex-direction:column;gap:8px;padding:12px}
 .pick .items{max-height:40vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}
+#stage{container-type:size}
+#cv,body.focus-mode canvas#cv,body:not(.focus-mode) canvas#cv{flex:none;width:min(360px,100cqw - 20px,(100cqh - 50px) * .8583)!important;height:auto!important;aspect-ratio:412/480;min-width:0!important;min-height:0!important;touch-action:none;cursor:pointer}
+body.focus-mode canvas#cv{width:min(100cqw - 20px,(100cqh - 50px) * .8583)!important}
