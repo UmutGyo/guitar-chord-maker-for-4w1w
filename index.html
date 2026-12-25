@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gitar Akor Stüdyosu</title>
+<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="scale.css?v=15">
+<link rel="stylesheet" href="akor.css">
+<link rel="icon" type="image/png" href="favicon.png?v=1">
+<link rel="apple-touch-icon" href="favicon.png?v=1">
+</head>
+<body>
+<div id="login">
+  <form id="lf" class="glass-card">
+    <div style="font-size:36px;text-align:center">🎸</div>
+    <h2>Gitar Akor Stüdyosu</h2>
+    <input id="em" type="email" placeholder="E-posta" autocomplete="username" required>
+    <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password" required>
+    <button type="submit" class="on" style="min-height:42px">Giriş Yap</button>
+    <div id="err" style="color:#f87171;font-size:13px;text-align:center"></div>
+  </form>
+</div>
+
+<div id="app">
+  <header class="bar glass-bar" id="top">
+    <button id="bList" class="on" title="Akor listesini aç / kapa">☰ Liste</button>
+    <button id="bTuner" title="Gitar akort et (mikrofon)">🎙️ Akort</button>
+    <button id="bBugs" title="Hata bildir">🐞 Hata Bildir</button>
+    <button id="bNb" title="Çalışma defteri">📒 Defter</button>
+    <button id="bTheme" title="Tema seç">🎨 Tema</button>
+    <button id="bScale" title="Arayüz boyutunu ayarla">🔍 Boyut</button>
+    <button id="bFocus" title="Odak modu: sadece akor şeması (kısayol: 9)">🎯 Odak</button>
+    <button id="bKeys" title="Klavye kısayolları (Ctrl+K)">⌨️ Kısayollar</button>
+    <button id="bViewMenu" title="Telefon / Tablet / PC görünümü">👁️ Görünüm</button>
+    <button id="bToolbarCfg" title="Üst çubuğu sırala veya gizle">🎛️ Sırala</button>
+    <button id="bOut" class="danger" title="Çıkış yap">🚪 Çıkış</button>
+    <button id="bFull" title="Tam ekran aç / kapa">⛶</button>
+    <button id="bHideTop" class="mini-btn" title="Üst çubuğu gizle">▲</button>
+  </header>
+  <button id="bShowTop" class="restore-top-btn" title="Üst çubuğu göster">▼ Menü</button>
+
+  <div id="wrap">
+  <aside id="listPanel"><div class="lp-in">
+<b class="lp-title">📚 Kayıtlı Akorlar <span id="count"></span></b>
+<input id="name" placeholder="Akor adı (örn: Am, F#m7)">
+<div class="bar"><button id="save" class="on">💾 Kaydet</button><button id="new">Yeni</button><button id="sort" title="Alfabetik sırala">A-Z</button></div>
+<div class="row"><input id="search" type="search" placeholder="🔍 Akor ara..." style="flex:1;min-width:0"><button id="case" class="on" title="Büyük/küçük harf duyarlı">Aa</button></div>
+<ul id="gList"></ul>
+<div class="bar"><button id="rename">✏ Adlandır</button><button id="del" class="danger">🗑 Sil</button><button id="export">Yedekle</button><button id="import">İçe Aktar</button><input id="importFile" type="file" accept=".json" hidden></div>
+</div></aside>
+<div id="lpResize"></div>
+<div id="mainCol">
+<div class="title-strip"><div id="title">Akor</div></div>
+<div class="bar" id="tools">
+<span class="pill-group" id="fingers"></span>
+<label class="chk">Perde <input type="number" id="fret" min="1" max="22" value="1"></label>
+<button id="erase">🧽 Silgi</button><button id="undo">↩ Geri Al</button><button id="redo">↪ İleri Al</button><button id="clear">Temizle</button>
+<button id="play">🔊 Dinle</button><button id="png" class="on">PNG Kaydet</button><button id="batch">Toplu PNG</button><button id="collage">Kolaj</button>
+<button id="send" title="Repertuar sitesinin akor kütüphanesine ekler">📤 Repertuara Gönder</button>
+</div>
+<main id="stage"><canvas id="cv"></canvas>
+<p class="hint">Tıkla: parmak koy • Aynı perdede sürükle: bare • Sağ tık: sil • Üstteki daire: O / X</p></main>
+</div></div></div>
+<div id="viewMenu" class="dropdown-panel">
+  <button data-view="auto">🔄 Otomatik Algıla</button>
+  <button data-view="phone">📱 Telefon Görünümü</button>
+  <button data-view="tablet">📟 Tablet Görünümü</button>
+  <button data-view="pc">🖥️ PC Görünümü</button>
+</div>
+<div id="themeMenu" class="dropdown-panel"></div>
+<div id="scaleMenu" class="dropdown-panel">
+  <div class="sc-t"><b>Arayüz boyutu</b> <small id="scMode"></small></div>
+  <div class="row"><button id="scDec">A−</button><button id="scVal" class="grow" title="Varsayılana dön">100%</button><button id="scInc">A+</button></div>
+  <input id="scRange" type="range" min="50" max="160" step="5">
+  <small class="hint">Sadece bu görünüm (Telefon/Tablet/PC) için geçerli. Ortadaki yüzdeye basınca varsayılana döner.</small>
+</div>
+<button id="bFocusOff" title="Odak modundan çık (Esc)">✕ Odak</button>
+<div id="toast"></div>
+<dialog id="dlg"></dialog>
+<dialog id="tunerDlg" aria-label="Akort">
+  <div class="tn-head"><span>🎙️ Akort</span><button type="button" id="tnClose" class="mini-btn" title="Kapat">✕</button></div>
+  <div class="tn-body">
+    <div class="tn-note"><span id="tnNote">–</span><sub id="tnOct"></sub></div>
+    <div id="tnSub" class="tn-sub">&nbsp;</div>
+    <div class="tn-meter"><div class="tn-zone"></div><div id="tnNeedle" class="tn-needle"></div></div>
+    <div class="tn-scale"><span>♭ −50</span><span>0</span><span>+50 ♯</span></div>
+    <div id="tnHz" class="tn-hz">— Hz</div>
+    <div id="tnMsg" class="tn-msg" role="status"></div>
+    <div id="tnStrings" class="tn-strings"></div>
+  </div>
+</dialog>
+
+<script src="ui.js"></script>
+<script type="module" src="chords.js"></script>
+</body>
+</html>
