@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({ apiKey: "AIzaSyBj6fpdDPWYCHdA8pkayUwVDYM-gHJtqDI", authDomain: "gitar-repertuar.firebaseapp.com", projectId: "gitar-repertuar", appId: "1:68055404844:web:cd3ff91b3c4f0716f1dc89" });
 const auth = getAuth(app), db = getFirestore(app), COL = "akor_chords";
 const $ = id => document.getElementById(id), toast = m => window.showToast(m), copy = o => JSON.parse(JSON.stringify(o));
@@ -118,17 +118,32 @@ function card(data, name) { const c = document.createElement("canvas"); c.width 
 const safe = n => n.replace(/[<>:"/\\|?*]/g, "_") || "akor";
 const savePng = (canvas, name) => download(canvas.toDataURL(), safe(name) + ".png");
 $("png").onclick = () => savePng(card(d, $("name").value), $("name").value);
-function picker(title, collage) {
+// Repertuar kütüphanesi için küçük görsel (localStorage yeri az tutsun)
+function thumb(data, name) { const c = document.createElement("canvas"); c.width = 309; c.height = 360; c.getContext("2d").drawImage(card(data, name), 0, 0, 309, 360); return c.toDataURL("image/webp", .85); }
+const inRep = async () => { const s = await getDocs(collection(db, "chord_pngs")); let lib = {}; try { lib = JSON.parse(localStorage.pngChordLib || "{}"); } catch {} return new Set([...s.docs.map(x => x.data().name), ...Object.keys(lib)]); };
+async function sendMany(list) {
+  try {
+    const have = await inRep(), fresh = list.filter(c => !have.has(c.name));
+    for (let i = 0; i < fresh.length; i += 400) {
+      const b = writeBatch(db);
+      fresh.slice(i, i + 400).forEach(c => b.set(doc(db, "chord_pngs", idOf(c.name)), { name: c.name, dataUrl: thumb(c.data, c.name) }));
+      await b.commit();
+    }
+    $("dlg").close(); toast(`${fresh.length} akor eklendi, ${list.length - fresh.length} akor zaten vardı`);
+  } catch (e) { fail(e); }
+}
+function picker(title, collage, send) {
   if (!chords.length) return toast("Kayıtlı akor yok");
   window.openDlg(`<div class="dh"><span>${title}</span><button onclick="this.closest('dialog').close()">✕</button></div><div class="pick">
     ${collage ? '<input id="pTitle" placeholder="Kolaj başlığı (isteğe bağlı)"><label class="chk">Sütun <input id="pCols" type="number" min="1" max="10" value="4" style="width:70px"></label>' : ""}
-    <div class="bar"><button id="pAll">Tümünü Seç</button><button id="pNone">Temizle</button></div><div class="items"></div><button id="pGo" class="on">PNG Kaydet</button></div>`);
+    <div class="bar"><button id="pAll">Tümünü Seç</button><button id="pNone">Temizle</button></div><div class="items"></div><button id="pGo" class="on">${send ? "Repertuara Gönder" : "PNG Kaydet"}</button></div>`);
   const box = document.querySelector("#dlg .items");
   box.append(...chords.map((c, i) => { const l = document.createElement("label"); l.className = "chk"; l.innerHTML = `<input type="checkbox" value="${i}">`; l.append(c.name); return l; }));
   const all = v => box.querySelectorAll("input").forEach(x => x.checked = v);
   $("pAll").onclick = () => all(true); $("pNone").onclick = () => all(false);
   $("pGo").onclick = async () => {
     const sel = [...box.querySelectorAll(":checked")].map(x => chords[x.value]); if (!sel.length) return toast("En az bir akor seç");
+    if (send) return sendMany(sel);
     if (!collage) { for (const c of sel) { savePng(card(c.data, c.name), c.name); await new Promise(r => setTimeout(r, 350)); } return; }
     const t = $("pTitle").value.trim(), cols = Math.min(sel.length, Math.max(1, +$("pCols").value || 4)), rows = Math.ceil(sel.length / cols), th = t ? 176 : 0;
     const o = document.createElement("canvas"); o.width = 112 + cols * 904 - 40; o.height = 112 + th + rows * 1040 - 40;
@@ -138,9 +153,10 @@ function picker(title, collage) {
     savePng(o, t || "akor_kolaji");
   };
 }
+$("sendMany").onclick = () => picker("Toplu Gönder", false, true);
 $("batch").onclick = () => picker("Toplu PNG", false); $("collage").onclick = () => picker("Kolaj Yap", true);
 $("send").onclick = () => { const n = $("name").value.trim(); if (!n) return toast("Önce akora ad ver");
-  setDoc(doc(db, "chord_pngs", idOf(n)), { name: n, dataUrl: card(d, n).toDataURL() }).then(() => toast("Repertuar kütüphanesine eklendi")).catch(fail); };
+  setDoc(doc(db, "chord_pngs", idOf(n)), { name: n, dataUrl: thumb(d, n) }).then(() => toast("Repertuar kütüphanesine eklendi")).catch(fail); };
 let ac;
 $("play").onclick = () => {
   ac ||= new AudioContext(); ac.resume(); let i = 0;
